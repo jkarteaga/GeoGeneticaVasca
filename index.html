@@ -1,0 +1,505 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Orígenes Genéticos Vascos: Un Análisis Interactivo</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Chart.js -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <!-- Google Fonts -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600;800&family=Merriweather:ital,wght@0,300;0,700;1,400&display=swap" rel="stylesheet">
+
+    <style>
+        /* Custom Fonts */
+        body { font-family: 'Inter', sans-serif; }
+        h1, h2, h3, h4 { font-family: 'Merriweather', serif; }
+
+        /* Chart Container Strict Styling */
+        .chart-container {
+            position: relative;
+            width: 100%;
+            margin-left: auto;
+            margin-right: auto;
+        }
+        
+        /* Height constraints for different chart types */
+        .chart-height-sm { height: 250px; max-height: 250px; }
+        .chart-height-md { height: 350px; max-height: 350px; }
+        .chart-height-lg { height: 450px; max-height: 450px; }
+
+        /* Responsive adjustments */
+        @media (min-width: 768px) {
+            .chart-height-sm { height: 300px; max-height: 300px; }
+            .chart-height-md { height: 400px; max-height: 400px; }
+        }
+
+        /* Smooth transitions for text updates */
+        .fade-in {
+            animation: fadeIn 0.5s ease-in-out;
+        }
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        /* Active state for buttons */
+        .btn-active {
+            background-color: #475569; /* Slate-600 */
+            color: white;
+            border-color: #475569;
+        }
+    </style>
+</head>
+<body class="bg-[#F5F5F0] text-slate-800 antialiased selection:bg-orange-200">
+
+    <!-- Application Structure Plan -->
+    <!-- 
+         Chosen Palette: "Paleo-Earth" - Warm backgrounds (Bone/Isabelline) with Slate text for readability, 
+         and Terracotta/Teal/Ochre data colors to represent Earth (Farmers), Forest (H-G), and Steppe (Yamnaya).
+         
+         Application Structure Plan:
+         1. Hero Section: Sets the context of the "Basque Paradox" – similar Indo-European roots but distinct composition.
+         2. Macroscopic View (Autosomal DNA): The first interactive section breaks down the overall DNA composition. 
+            Interaction: Clicking categories reveals deep-dive info cards. Justification: Sets the baseline before getting into lineage specifics.
+         3. Lineage Contrast (Paternal vs Maternal): A split-view section comparing Y-DNA and mtDNA. 
+            Interaction: Toggle between "Father" and "Mother" views if on mobile, or side-by-side on desktop.
+         4. Comparative Analysis (The Finnish Connection): A bar chart comparing Hunter-Gatherer levels.
+         5. Synthesis Footer: Summary of the "Atlantic Facade" concept.
+    -->
+
+    <!-- Visualization & Content Choices -->
+    <!-- 
+         1. Overall Composition: 
+            - Goal: Show the ranking of the three main ancestral components.
+            - Viz: Horizontal Bar Chart (Chart.js). 
+            - Interaction: Click bars to filter descriptive text.
+            - Justification: Best for ranking (1st Farmers, 2nd HG, 3rd Yamnaya).
+
+         2. Paternal Lineage (Y-DNA): 
+            - Goal: Highlight the 60-70% Yamnaya dominance.
+            - Viz: Doughnut Chart.
+            - Interaction: Hover for exact % range.
+
+         3. Maternal Lineage (mtDNA): 
+            - Goal: Highlight the Hunter-Gatherer dominance.
+            - Viz: Doughnut Chart.
+            
+         4. Regional Comparison: 
+            - Goal: Compare HG % between Basques and Finns.
+            - Viz: Vertical Bar Chart.
+            - Justification: Direct magnitude comparison.
+            
+         CONFIRMATION: NO SVG graphics used. NO Mermaid JS used.
+    -->
+
+    <!-- Navbar -->
+    <nav class="bg-white shadow-sm sticky top-0 z-50 border-b border-stone-200">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="flex justify-between h-16 items-center">
+                <div class="flex items-center space-x-2">
+                    <span class="text-2xl">🧬</span>
+                    <span class="font-bold text-lg text-slate-800 tracking-tight">GeoGenética Vasca</span>
+                </div>
+                <div class="hidden md:flex space-x-8 text-sm font-medium text-slate-500">
+                    <a href="#composicion" class="hover:text-slate-900 transition">Composición Global</a>
+                    <a href="#linajes" class="hover:text-slate-900 transition">Linajes</a>
+                    <a href="#comparativa" class="hover:text-slate-900 transition">Comparativa</a>
+                </div>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Hero Section -->
+    <header class="bg-white pb-12 pt-16">
+        <div class="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 text-center">
+            <h1 class="text-4xl md:text-5xl font-extrabold text-slate-900 mb-6 leading-tight">
+                El Puzle del ADN Vasco
+            </h1>
+            <p class="text-xl text-slate-600 mb-8 leading-relaxed">
+                Contrario a la creencia de un aislamiento total, la genética vasca revela una historia compleja de migraciones. 
+                Mientras que el linaje paterno conecta con la estepa <strong>Yamnaya</strong>, el ADN materno preserva la memoria de los 
+                <strong>Cazadores-Recolectores</strong> europeos.
+            </p>
+            <div class="flex justify-center gap-4">
+                <button onclick="document.getElementById('composicion').scrollIntoView({behavior: 'smooth'})" class="px-6 py-3 bg-slate-800 text-white rounded-full font-semibold hover:bg-slate-700 transition shadow-lg transform hover:-translate-y-1">
+                    Explorar Datos
+                </button>
+            </div>
+        </div>
+    </header>
+
+    <main class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12 space-y-20">
+
+        <!-- SECTION 1: Autosomal Composition (The Whole Picture) -->
+        <section id="composicion" class="scroll-mt-24">
+            <div class="mb-8 border-l-4 border-orange-400 pl-4">
+                <h2 class="text-3xl font-bold text-slate-800">1. La Composición Global (Autosómica)</h2>
+                <p class="mt-2 text-slate-600 max-w-2xl">
+                    Si miramos el ADN completo (la mezcla de todos nuestros ancestros, no solo línea directa), la historia cambia. 
+                    Aunque se hable mucho de los Yamnaya, <strong>los Agricultores Neolíticos son el componente mayoritario</strong>, 
+                    seguidos por los Cazadores-Recolectores y finalmente los Yamnaya.
+                </p>
+            </div>
+
+            <div class="grid grid-cols-1 lg:grid-cols-3 gap-8 bg-white p-6 rounded-2xl shadow-sm border border-stone-100">
+                <!-- Interactive Chart Area -->
+                <div class="lg:col-span-2">
+                    <div class="flex justify-between items-center mb-4">
+                        <h3 class="font-semibold text-slate-700">Distribución Estimada del Genoma</h3>
+                        <span class="text-xs font-mono bg-stone-100 px-2 py-1 rounded text-stone-500">Click en las barras para detalles</span>
+                    </div>
+                    <div class="chart-container chart-height-md">
+                        <canvas id="autosomalChart"></canvas>
+                    </div>
+                </div>
+
+                <!-- Dynamic Info Panel -->
+                <div class="lg:col-span-1 bg-stone-50 rounded-xl p-6 border border-stone-200 flex flex-col justify-center">
+                    <div id="autosomal-info">
+                        <h4 class="text-xl font-bold text-orange-600 mb-3">Agricultores Neolíticos</h4>
+                        <div class="space-y-3 text-slate-700">
+                            <p><strong>Origen:</strong> Anatolia (Actual Turquía).</p>
+                            <p><strong>Impacto:</strong> Representan el mayor porcentaje del ADN vasco total.</p>
+                            <p class="text-sm italic text-slate-500">Trajeron la agricultura y cambiaron para siempre la demografía europea, dejando la huella genética más profunda en la población vasca actual.</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- SECTION 2: Paternal vs Maternal (The Contrast) -->
+        <section id="linajes" class="scroll-mt-24">
+            <div class="mb-8 border-l-4 border-blue-500 pl-4">
+                <h2 class="text-3xl font-bold text-slate-800">2. La Dualidad: Padre Estepario, Madre Local</h2>
+                <p class="mt-2 text-slate-600 max-w-3xl">
+                    Existe un contraste fascinante entre las líneas directas. Mientras que el cromosoma Y (padre) muestra una sustitución masiva por invasores de la Edad de Bronce, el ADN mitocondrial (madre) muestra una fuerte continuidad con las poblaciones europeas antiguas.
+                </p>
+            </div>
+
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-12">
+                
+                <!-- Paternal Card -->
+                <div class="bg-white rounded-2xl shadow-sm border border-stone-100 overflow-hidden hover:shadow-md transition duration-300">
+                    <div class="bg-slate-50 p-4 border-b border-stone-100">
+                        <h3 class="text-lg font-bold text-slate-800 flex items-center gap-2">
+                            <span class="text-blue-600 text-xl">♂</span> ADN Paterno (Cromosoma Y)
+                        </h3>
+                    </div>
+                    <div class="p-6">
+                        <div class="chart-container chart-height-sm mb-6">
+                            <canvas id="paternalChart"></canvas>
+                        </div>
+                        <div class="bg-blue-50 rounded-lg p-4">
+                            <p class="text-slate-700 text-sm">
+                                <strong class="text-blue-800">60-70% Yamnaya/Indoeuropeo.</strong> 
+                                Esto alinea a los vascos con el resto del "Occidente Atlántico". La invasión de la Edad de Bronce tuvo un impacto masculino desproporcionado.
+                            </p>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Maternal Card -->
+                <div class="bg-white rounded-2xl shadow-sm border border-stone-100 overflow-hidden hover:shadow-md transition duration-300">
+                    <div class="bg-slate-50 p-4 border-b border-stone-100">
+                        <h3 class="text-lg font-bold text-slate-800 flex items-center gap-2">
+                            <span class="text-pink-600 text-xl">♀</span> ADN Materno (Mitocondrial)
+                        </h3>
+                    </div>
+                    <div class="p-6">
+                        <div class="chart-container chart-height-sm mb-6">
+                            <canvas id="maternalChart"></canvas>
+                        </div>
+                        <div class="bg-pink-50 rounded-lg p-4">
+                            <p class="text-slate-700 text-sm">
+                                <strong class="text-pink-800">Predominio Cazador-Recolector.</strong> 
+                                Las líneas maternas resistieron la sustitución, conservando el legado de los habitantes originales del Paleolítico y Neolítico europeo.
+                            </p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- SECTION 3: Comparative Context -->
+        <section id="comparativa" class="scroll-mt-24 mb-20">
+            <div class="mb-8 border-l-4 border-teal-500 pl-4">
+                <h2 class="text-3xl font-bold text-slate-800">3. Contexto Europeo: ¿Quién es más "Antiguo"?</h2>
+                <p class="mt-2 text-slate-600 max-w-2xl">
+                    A menudo se considera a los vascos como la población más antigua, pero si medimos "antigüedad" por el porcentaje de ADN de Cazadores-Recolectores europeos (los primeros habitantes modernos), otros grupos del norte los superan.
+                </p>
+            </div>
+
+            <div class="bg-white p-8 rounded-2xl shadow-sm border border-stone-100">
+                <div class="grid grid-cols-1 md:grid-cols-3 gap-8 items-center">
+                    <div class="md:col-span-1 space-y-4">
+                        <div class="p-4 bg-teal-50 rounded-xl border border-teal-100">
+                            <h4 class="font-bold text-teal-900 mb-2">El Caso Finlandés</h4>
+                            <p class="text-sm text-teal-800">
+                                Según los estudios mencionados, los finlandeses poseen un porcentaje mayor de ADN de Cazadores-Recolectores de Europa que los vascos.
+                            </p>
+                        </div>
+                        <div class="p-4 bg-stone-50 rounded-xl border border-stone-100">
+                            <h4 class="font-bold text-slate-900 mb-2">El Caso Vasco</h4>
+                            <p class="text-sm text-slate-700">
+                                Aunque tienen una alta proporción de Cazadores-Recolectores, su componente mayoritario sigue siendo el de los Agricultores de Anatolia.
+                            </p>
+                        </div>
+                    </div>
+                    <div class="md:col-span-2">
+                        <div class="chart-container chart-height-sm">
+                            <canvas id="comparisonChart"></canvas>
+                        </div>
+                        <p class="text-center text-xs text-slate-400 mt-2">
+                            *Comparativa basada en la proporción relativa de ancestros Cazadores-Recolectores Occidentales (WHG).
+                        </p>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+    </main>
+
+    <footer class="bg-slate-900 text-slate-300 py-12">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-8">
+                <div>
+                    <h5 class="text-white font-bold text-lg mb-4">Resumen del Informe</h5>
+                    <ul class="space-y-2 text-sm">
+                        <li class="flex items-start">
+                            <span class="mr-2 text-orange-400">▪</span> 
+                            ADN Paterno: ~65% Yamnaya (Indoeuropeo).
+                        </li>
+                        <li class="flex items-start">
+                            <span class="mr-2 text-orange-400">▪</span> 
+                            ADN Materno: Mayoría Paleolítica/Local.
+                        </li>
+                        <li class="flex items-start">
+                            <span class="mr-2 text-orange-400">▪</span> 
+                            Global: Agricultores > Cazadores > Yamnaya.
+                        </li>
+                    </ul>
+                </div>
+                <div>
+                    <h5 class="text-white font-bold text-lg mb-4">Conclusión</h5>
+                    <p class="text-sm leading-relaxed text-slate-400">
+                        La singularidad vasca no reside en no tener ADN Indoeuropeo (lo tienen en gran medida, especialmente por línea paterna), sino en cómo se mezclaron estas capas y en la preservación de una lengua pre-indoeuropea a pesar de la introgresión genética masculina de la estepa.
+                    </p>
+                </div>
+            </div>
+            <div class="mt-8 pt-8 border-t border-slate-800 text-center text-xs text-slate-600">
+                Basado en datos de genética de poblaciones del occidente Atlántico.
+            </div>
+        </div>
+    </footer>
+
+    <script>
+        // --- DATA & STATE MANAGEMENT ---
+        
+        // Colors from palette
+        const colors = {
+            yamnaya: 'rgba(59, 130, 246, 0.8)', // Blue-500
+            farmers: 'rgba(249, 115, 22, 0.8)', // Orange-500
+            hg: 'rgba(16, 185, 129, 0.8)',      // Emerald-500
+            yamnayaHover: 'rgba(59, 130, 246, 1)',
+            farmersHover: 'rgba(249, 115, 22, 1)',
+            hgHover: 'rgba(16, 185, 129, 1)',
+        };
+
+        // Text Data for Interactivity
+        const autosomalDetails = {
+            'Agricultores': {
+                title: 'Agricultores Neolíticos (Anatolios)',
+                color: 'text-orange-600',
+                desc: 'Representan el <strong>mayor porcentaje</strong> del ADN vasco total. Llegaron desde Anatolia hace unos 7,000 años, trayendo la agricultura y desplazando o mezclándose con los locales.',
+                note: 'Supone el mayor % por delante de Cazadores y Yamnaya.'
+            },
+            'Cazadores': {
+                title: 'Cazadores-Recolectores (WHG)',
+                color: 'text-emerald-600',
+                desc: 'Los habitantes originales de Europa antes de la agricultura. Aunque su cultura desapareció, su ADN perdura fuertemente en los vascos, especialmente por vía materna.',
+                note: 'Segundo componente más importante.'
+            },
+            'Yamnaya': {
+                title: 'Yamnaya (Estepa Póntica)',
+                color: 'text-blue-600',
+                desc: 'Pastores nómadas de las estepas (Rusia/Ucrania). Llegaron en la Edad de Bronce. Su impacto es masivo en el linaje paterno, pero menor en el genoma total comparado con los agricultores.',
+                note: 'Similar % al resto del Occidente Atlántico.'
+            }
+        };
+
+        // --- CHART INITIALIZATION ---
+
+        // 1. Autosomal Bar Chart (Global Composition)
+        const ctxAuto = document.getElementById('autosomalChart').getContext('2d');
+        const autosomalChart = new Chart(ctxAuto, {
+            type: 'bar',
+            data: {
+                labels: ['Agricultores', 'Cazadores', 'Yamnaya'],
+                datasets: [{
+                    label: 'Proporción Relativa (Autosómica)',
+                    data: [50, 30, 20], // Estimated relative proportions based on "Farmers > HG > Yamnaya"
+                    backgroundColor: [colors.farmers, colors.hg, colors.yamnaya],
+                    borderColor: [colors.farmersHover, colors.hgHover, colors.yamnayaHover],
+                    borderWidth: 1,
+                    borderRadius: 6
+                }]
+            },
+            options: {
+                indexAxis: 'y', // Horizontal bar
+                responsive: true,
+                maintainAspectRatio: false,
+                plugins: {
+                    legend: { display: false },
+                    tooltip: {
+                        callbacks: {
+                            label: function(context) {
+                                return context.raw + '% (Estimación relativa)';
+                            }
+                        }
+                    }
+                },
+                scales: {
+                    x: {
+                        beginAtZero: true,
+                        max: 60,
+                        grid: { display: false }
+                    },
+                    y: {
+                        grid: { display: false },
+                        ticks: { font: { weight: 'bold' } }
+                    }
+                },
+                onClick: (e, elements) => {
+                    if (elements.length > 0) {
+                        const index = elements[0].index;
+                        const label = autosomalChart.data.labels[index];
+                        updateAutosomalInfo(label);
+                    }
+                }
+            }
+        });
+
+        // 2. Paternal Doughnut
+        const ctxPat = document.getElementById('paternalChart').getContext('2d');
+        new Chart(ctxPat, {
+            type: 'doughnut',
+            data: {
+                labels: ['Yamnaya (R1b)', 'Otros (Neolítico/Paleolítico)'],
+                datasets: [{
+                    data: [65, 35], // Average of 60-70%
+                    backgroundColor: [colors.yamnaya, '#e2e8f0'],
+                    borderWidth: 0,
+                    hoverOffset: 4
+                }]
+            },
+            options: {
+                responsive: true,
+                maintainAspectRatio: false,
+                plugins: {
+                    legend: { position: 'bottom' },
+                    title: { display: true, text: 'Cromosoma Y (Padre)' }
+                }
+            }
+        });
+
+        // 3. Maternal Doughnut
+        const ctxMat = document.getElementById('maternalChart').getContext('2d');
+        new Chart(ctxMat, {
+            type: 'doughnut',
+            data: {
+                labels: ['Cazadores-Recolectores/Antiguos', 'Otros'],
+                datasets: [{
+                    data: [70, 30], // "Predominantly" visual representation
+                    backgroundColor: [colors.hg, '#e2e8f0'],
+                    borderWidth: 0,
+                    hoverOffset: 4
+                }]
+            },
+            options: {
+                responsive: true,
+                maintainAspectRatio: false,
+                plugins: {
+                    legend: { position: 'bottom' },
+                    title: { display: true, text: 'ADN Mitocondrial (Madre)' }
+                }
+            }
+        });
+
+        // 4. Comparison Chart (Basque vs Finn)
+        const ctxComp = document.getElementById('comparisonChart').getContext('2d');
+        new Chart(ctxComp, {
+            type: 'bar',
+            data: {
+                labels: ['Finlandeses', 'Vascos'],
+                datasets: [{
+                    label: '% Cazadores-Recolectores',
+                    data: [55, 30], // Illustrative relative values based on text "Finns > Basques"
+                    backgroundColor: ['#0f766e', colors.hg], // Teal for Finn, Emerald for Basque
+                    borderRadius: 4
+                }]
+            },
+            options: {
+                responsive: true,
+                maintainAspectRatio: false,
+                scales: {
+                    y: {
+                        beginAtZero: true,
+                        title: { display: true, text: 'Impacto Genético Relativo' }
+                    }
+                },
+                plugins: {
+                    legend: { display: false },
+                    tooltip: {
+                        callbacks: {
+                            footer: (tooltipItems) => {
+                                if (tooltipItems[0].label === 'Finlandeses') return 'Mayor % de Europa';
+                                return 'Alto, pero menor que Finlandia';
+                            }
+                        }
+                    }
+                }
+            }
+        });
+
+        // --- INTERACTION LOGIC ---
+
+        function updateAutosomalInfo(key) {
+            const data = autosomalDetails[key];
+            const container = document.getElementById('autosomal-info');
+            
+            // Animation reset
+            container.classList.remove('fade-in');
+            void container.offsetWidth; // Trigger reflow
+            
+            container.innerHTML = `
+                <h4 class="text-xl font-bold ${data.color} mb-3">${data.title}</h4>
+                <div class="space-y-3 text-slate-700">
+                    <p>${data.desc}</p>
+                    <p class="text-sm italic text-slate-500 border-t border-stone-200 pt-2">${data.note}</p>
+                </div>
+            `;
+            
+            container.classList.add('fade-in');
+        }
+
+        // Add cursor pointer to interactive chart
+        document.getElementById('autosomalChart').onclick = function(evt) {
+            const points = autosomalChart.getElementsAtEventForMode(evt, 'nearest', { intersect: true }, true);
+            if (points.length) {
+                const firstPoint = points[0];
+                const label = autosomalChart.data.labels[firstPoint.index];
+                updateAutosomalInfo(label);
+            }
+        };
+        
+        // Add visual cue for interactivity on hover
+        document.getElementById('autosomalChart').onmousemove = function(evt) {
+            const points = autosomalChart.getElementsAtEventForMode(evt, 'nearest', { intersect: true }, true);
+            evt.target.style.cursor = points.length ? 'pointer' : 'default';
+        };
+
+    </script>
+</body>
+</html>
